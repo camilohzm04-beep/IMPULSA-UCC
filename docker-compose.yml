@@ -1,0 +1,61 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: impulsa-web
+    env_file:
+      - .env.local
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    environment:
+      DEMO_AUTH_SERVICE_URL: http://auth-service:4101
+      DEMO_CATALOG_SERVICE_URL: http://catalog-service:4102
+      DEMO_LEADS_SERVICE_URL: http://leads-service:4103
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+    depends_on:
+      - auth-service
+      - catalog-service
+      - leads-service
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: microservices/auth-service/Dockerfile
+    container_name: impulsa-auth-service
+    ports:
+      - "4101:4101"
+    restart: unless-stopped
+    volumes:
+      - auth_data:/data
+
+  catalog-service:
+    build:
+      context: .
+      dockerfile: microservices/catalog-service/Dockerfile
+    container_name: impulsa-catalog-service
+    ports:
+      - "4102:4102"
+    restart: unless-stopped
+    volumes:
+      - catalog_data:/data
+
+  leads-service:
+    build:
+      context: .
+      dockerfile: microservices/leads-service/Dockerfile
+    container_name: impulsa-leads-service
+    ports:
+      - "4103:4103"
+    restart: unless-stopped
+    volumes:
+      - leads_data:/data
+
+volumes:
+  auth_data:
+  catalog_data:
+  leads_data:
